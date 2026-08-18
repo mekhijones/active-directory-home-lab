@@ -14,10 +14,10 @@ The goal was not only to install Active Directory. But to get an understanding o
 ## Environment Setup
 
 | Hypervisor | Oracle VirtualBox|
-| Domain Controller OS | WIndows Server 2022 Standard Evaluation (Desktop Experience) |
-|Domain Name | mekhilab.local|
-|Server Hostname | WIN-8CSG8P56NI5 |
-|Networking | Bridged Adapter, static IP(192.168.0.200) |
+| Domain Controller OS | Windows Server 2022 Standard Evaluation (Desktop Experience) |
+|Domain Name | lab.local|
+|Server Hostname | DC01 |
+|Networking | Bridged Adapter, static IP([LAB-IP]) |
 
 ## Build Process
 
@@ -25,19 +25,17 @@ The goal was not only to install Active Directory. But to get an understanding o
 2. **Installed Windows Server 2022 using a custom(clean) install with the Desktop Experience edition, to keep full GUI access to administrative tools.**
 3. **Configured a static IP address and pointed the server's DNS to its own server (127.0.0.1), since the Domain Controller would also server as the domian's DNS server.**
 4. **Installed the Active Directory Domain Services role on Server Manager.**
-5. **Promoted the server to a Domain Controller, creating a new forest and domain: 'mekhilab.local'.**
+5. **Promoted the server to a Domain Controller, creating a new forest and domain: 'lab.local'.**
 6. **Verified the installation by confirming Active Directory Users and Computers ('dsa.msc') and that loaded the new domain structure successfully.**
 
 ## Organizational Structure
 
 Built out a simulated three-department company structure using Organizational Units (OUs), with one user account per department. 
-
 | OU | User | Logon Name |
-
-| IT | Mekhi Jones | mjones|
-| HR | Peter Banks | pbanks|
-|Finance | Alyssa Williams | awilliams
-
+|---|---|---|
+| IT | Test User 01 | testuser01 |
+| HR | Test User 02 | testuser02 |
+| Finance | Test User 03 | testuser03 |
 Created matching security groups ( IT-Group, HR-Group, Finance-Group) and assigned each user to their respective group. Which created the foundation for future role-based access control and Group Policy targeting.
 
 
@@ -55,7 +53,7 @@ This account policy was applied at the domain level using Group Policy Managment
 To validate the policy was functioning and not just configured. I triggered a lockout and investigated the event using Event Viewer. 
 
 **Test Procedure:**
-1. Attempted to log on as 'awilliams' with an incorrect password 5 times in a row.
+1. Attempted to log on as `testuser03` with an incorrect password 5 times in a row.
 2. Confirmed the account become locked, which produced the message: *"The referenced account is currently locked out and may not be logged on to."*
 
 
@@ -66,12 +64,12 @@ To validate the policy was functioning and not just configured. I triggered a lo
 -logged 5 times, timestamp seconds apart, responding to each failed attempt.
 **Event ID 4740** (Audit Failure - *A user account was locked out*) - the lockout event. 
 Detail: 
-- 'TargetUserName: awilliams'
-- 'TargetDomainName: WIN-8CSG8P56NI5'
-- 'Computer: WIN-8CSG8P56NI5.mekhilab.local'
-- 'SubjectDomainName: MEKHILAB'
-- 'TimeCreated: 2026-06-20T19:43:38Z'
-
+- TargetUserName: testuser01
+TargetDomainName: DC01
+Computer: DC01.lab.local
+SubjectDomainName: LAB
+Event ID: 4740
+TimeCreated: [REDACTED]
 ## Skills Demonstrated
 
 - Windows Server Installation and configuration
